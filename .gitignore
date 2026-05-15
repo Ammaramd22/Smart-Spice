@@ -1,0 +1,22 @@
+# Flutter
+app/.dart_tool/
+app/build/
+app/.flutter-plugins-dependencies
+app/android/.gradle/
+app/android/.kotlin/
+app/android/local.properties
+app/ios/Flutter/ephemeral/
+app/macos/Flutter/ephemeral/
+app/windows/flutter/ephemeral/
+app/.idea/
+app/*.iml
+
+# Python
+backend/__pycache__/
+backend/.pytest_cache/
+backend/tests/__pycache__/
+backend/*.pyc
+
+# OS / editor
+.DS_Store
+.vscode/

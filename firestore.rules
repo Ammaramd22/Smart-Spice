@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    match /users/{userId} {
+      allow create, update: if isSignedIn() && request.auth.uid == userId;
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow delete: if false;
+    }
+
+    match /notifications/{notificationId} {
+      allow create: if isSignedIn();
+      allow read, update: if isSignedIn() && resource.data.userUid == request.auth.uid;
+      allow delete: if false;
+    }
+
+    match /auctions/{auctionId} {
+      allow read: if isSignedIn() && (
+        resource.data.status != 'ended' ||
+        resource.data.creatorUid == request.auth.uid
+      );
+
+      allow create: if isSignedIn()
+        && request.resource.data.creatorUid == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.unit is string
+        && request.resource.data.startPrice is number
+        && request.resource.data.currentBid == request.resource.data.startPrice
+        && request.resource.data.bidIncrement is number
+        && request.resource.data.bidIncrement > 0
+        && request.resource.data.reservePrice is number
+        && request.resource.data.startAt is timestamp
+        && request.resource.data.endAt is timestamp
+        && request.resource.data.endAt > request.resource.data.startAt;
+
+      allow update: if isSignedIn() && (
+        (
+          resource.data.status in ['live', 'scheduled']
+          && request.time >= resource.data.startAt
+          && request.time <= resource.data.endAt
+          && request.resource.data.diff(resource.data).changedKeys()
+               .hasOnly(['status', 'currentBid', 'highestBidderUid', 'updatedAt'])
+          && request.resource.data.status == 'live'
+          && request.resource.data.currentBid is number
+          && request.resource.data.currentBid >= resource.data.currentBid + resource.data.bidIncrement
+          && request.resource.data.highestBidderUid == request.auth.uid
+        )
+        ||
+        (
+          request.time > resource.data.endAt
+          && request.resource.data.diff(resource.data).changedKeys()
+               .hasOnly(['status', 'winnerUid', 'winningBid', 'winnerContact', 'updatedAt'])
+          && request.resource.data.status == 'ended'
+        )
+      );
+
+      allow delete: if false;
+
+      match /bids/{bidId} {
+        allow create: if isSignedIn()
+          && request.resource.data.bidderUid == request.auth.uid
+          && request.resource.data.amount is number
+          && request.resource.data.amount > 0;
+
+        allow read: if isSignedIn() && (
+          get(/databases/$(database)/documents/auctions/$(auctionId)).data.status != 'ended' ||
+          get(/databases/$(database)/documents/auctions/$(auctionId)).data.creatorUid == request.auth.uid
+        );
+
+        allow update, delete: if false;
+      }
+    }
+  }
+}

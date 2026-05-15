@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "495464823094",
+    "project_id": "smart-spice",
+    "storage_bucket": "smart-spice.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:495464823094:android:077a75a07bb97d587e9b97",
+        "android_client_info": {
+          "package_name": "com.example.smart_spice"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBtEkjBDfc6PpPP4nsfO735nzZEYF0Ftek"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
